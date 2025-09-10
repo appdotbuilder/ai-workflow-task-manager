@@ -1,20 +1,29 @@
+import { db } from '../db';
+import { notificationsTable } from '../db/schema';
 import { type CreateNotificationInput, type Notification } from '../schema';
 
-export async function createNotification(input: CreateNotificationInput): Promise<Notification> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to create a new notification and persist it in the database.
-    // Should be used internally by the system when notification triggers are activated.
-    // Should also handle sending notifications through specified channels (email, in-app, etc.).
-    return Promise.resolve({
-        id: 0, // Placeholder ID
+export const createNotification = async (input: CreateNotificationInput): Promise<Notification> => {
+  try {
+    // Insert notification record
+    const result = await db.insert(notificationsTable)
+      .values({
         user_id: input.user_id,
         title: input.title,
         message: input.message,
         channels: input.channels,
         trigger: input.trigger,
-        task_id: input.task_id,
-        read_at: null,
-        sent_at: null,
-        created_at: new Date()
-    } as Notification);
-}
+        task_id: input.task_id
+      })
+      .returning()
+      .execute();
+
+    const notification = result[0];
+    return {
+      ...notification,
+      channels: notification.channels as ('in_website' | 'in_app' | 'email')[]
+    };
+  } catch (error) {
+    console.error('Notification creation failed:', error);
+    throw error;
+  }
+};

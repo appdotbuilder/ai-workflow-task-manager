@@ -1,9 +1,26 @@
+import { db } from '../db';
+import { tasksTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { type Task } from '../schema';
 
-export async function getTaskById(id: number): Promise<Task | null> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to fetch a specific task by its ID.
-    // Should return null if task doesn't exist.
-    // Users should only see tasks assigned to them, admins can see any task.
-    return null;
-}
+export const getTaskById = async (id: number): Promise<Task | null> => {
+  try {
+    const results = await db.select()
+      .from(tasksTable)
+      .where(eq(tasksTable.id, id))
+      .execute();
+
+    if (results.length === 0) {
+      return null;
+    }
+
+    const task = results[0];
+    return {
+      ...task,
+      description: task.description || null // Ensure nullable field is properly handled
+    };
+  } catch (error) {
+    console.error('Task retrieval failed:', error);
+    throw error;
+  }
+};

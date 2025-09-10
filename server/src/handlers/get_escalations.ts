@@ -1,9 +1,18 @@
+import { db } from '../db';
+import { escalationsTable } from '../db/schema';
 import { type Escalation } from '../schema';
 
-export async function getEscalations(): Promise<Escalation[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to fetch all escalations from the database.
-    // Should be accessible only by admin users.
-    // Useful for monitoring critical tasks and escalation trends.
-    return [];
-}
+export const getEscalations = async (): Promise<Escalation[]> => {
+  try {
+    // Fetch all escalations from the database
+    const result = await db.select()
+      .from(escalationsTable)
+      .execute();
+
+    // Return escalations (no numeric conversions needed for this table)
+    return result;
+  } catch (error) {
+    console.error('Failed to fetch escalations:', error);
+    throw error;
+  }
+};

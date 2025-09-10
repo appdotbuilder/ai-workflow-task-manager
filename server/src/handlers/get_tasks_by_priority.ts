@@ -1,9 +1,18 @@
+import { db } from '../db';
+import { tasksTable } from '../db/schema';
 import { type Task, type TaskPriority } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export async function getTasksByPriority(priority: TaskPriority): Promise<Task[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to fetch all tasks with a specific priority level.
-    // Should filter tasks by the priority field.
-    // Useful for admin dashboard and prioritizing work.
-    return [];
+  try {
+    const results = await db.select()
+      .from(tasksTable)
+      .where(eq(tasksTable.priority, priority))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch tasks by priority:', error);
+    throw error;
+  }
 }
